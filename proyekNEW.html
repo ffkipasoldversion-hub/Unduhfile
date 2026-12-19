@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Private - Fix Final</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #000000;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* ================= HEADER DEPAN ================= */
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 2px solid #000;
+            position: relative;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn svg {
+            width: 38px;
+            height: 38px;
+            stroke: #000;
+            stroke-width: 2.5;
+            fill: none;
+        }
+
+        /* Tombol Dashboard (Cuma SATU) */
+        .dashboard-trigger {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            color: #000;
+            width: fit-content;
+        }
+
+        .dashboard-trigger svg {
+            width: 26px;
+            height: 26px;
+            fill: #000;
+        }
+
+        /* Menu Kanan Atas */
+        .menu-container {
+            position: relative;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background: #e2e8e4;
+            border: 1px solid #cbd5e1;
+            padding: 12px 18px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 160px;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .dropdown-menu.active {
+            display: flex;
+        }
+
+        .dropdown-menu a {
+            text-decoration: none;
+            color: #000;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* ================= TOMBOL LOGOUT ================= */
+        .logout-btn {
+            position: fixed;
+            bottom: 25px;
+            left: 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: none;
+            z-index: 90;
+        }
+
+        .logout-btn svg {
+            width: 38px;
+            height: 38px;
+            stroke: #000;
+            stroke-width: 2.5;
+            fill: none;
+        }
+
+        /* ================= HALAMAN MENU: EDIT BERKAS / KODE ================= */
+        .menu-upload-page {
+            display: none;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 22px;
+            font-weight: bold;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #cbd5e1;
+            margin-bottom: 20px;
+            color: #000;
+        }
+
+        .upload-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-green-upload {
+            background-color: #16a34a;
+            color: #fff;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .or-text {
+            font-size: 16px;
+            color: #000;
+        }
+
+        .btn-paste {
+            background-color: #fff;
+            color: #000;
+            border: 1px solid #94a3b8;
+            padding: 12px 22px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* Kotak Dropzone Kosong sesuai gambar */
+        .dropzone-code {
+            border: 2px dashed #cbd5e1;
+            border-radius: 4px;
+            padding: 45px 20px;
+            text-align: center;
+            color: #64748b;
+            font-size: 18px;
+            background: #fff;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .dropzone-code.dragover {
+            border-color: #8b5cf6;
+            background: #f8fafc;
+        }
+
+        /* Editor (muncul setelah file diupload) */
+        .editor-box {
+            display: none;
+            border: 1px solid #94a3b8;
+            background: #f8fafc;
+            margin-bottom: 20px;
+        }
+
+        .editor-header {
+            background: #e2e8f0;
+            padding: 10px 15px;
+            font-size: 17px;
+            font-weight: 500;
+            color: #000;
+            border-bottom: 1px solid #cbd5e1;
+        }
+
+        .editor-textarea {
+            width: 100%;
+            min-height: 220px;
+            padding: 15px;
+            border: none;
+            outline: none;
+            background: #ffffff;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #000;
+            resize: vertical;
+            display: block;
+        }
+
+        .editor-actions {
+            display: none;
+            gap: 12px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-save {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-download-green {
+            background-color: #16a34a;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* ================= HALAMAN MENU: DOWNLOAD APK/OBB ================= */
+        .menu-download-page {
+            display: none;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+
+        .download-list {
+            border: 1px solid #94a3b8;
+            padding: 15px;
+            border-radius: 6px;
+            background: #f8fafc;
+        }
+
+        .dl-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .dl-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .dl-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            word-break: break-all;
+        }
+
+        .dl-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: #000;
+        }
+
+        .dl-size {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .btn-dl-green {
+            background-color: #16a34a;
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .empty-text {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            padding: 10px 0;
+        }
+
+        /* ================= HALAMAN DASHBOARD: UPLOAD APK/OBB ================= */
+        .dashboard-page {
+            display: none;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .server-content {
+            background: #141622;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            color: #e2e8f0;
+        }
+
+        .server-content .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            color: #fff;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 20px;
+        }
+
+        .btn-upload-apk {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 18px;
+        }
+
+        .dropzone {
+            border: 2px dashed #475569;
+            border-radius: 8px;
+            padding: 40px 20px;
+            text-align: center;
+            color: #94a3b8;
+            cursor: pointer;
+            margin-bottom: 20px;
+            background: #10121b;
+        }
+
+        .dropzone.dragover {
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.1);
+        }
+
+        .file-list {
+            border: 1px solid #262b3d;
+            border-radius: 8px;
+            padding: 15px;
+            background: #0f111a;
+            min-height: 80px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #181b28;
+            border: 1px solid #2e344a;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .file-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            word-break: break-all;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #fff;
+            font-size: 15px;
+        }
+
+        .file-size {
+            font-size: 13px;
+            color: #94a3b8;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-dl {
+            background: #16a34a;
+            color: #fff;
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-del {
+            background: #dc2626;
+            color: #fff;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* ================= MODAL LOGIN ================= */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 380px;
+            background: #141622;
+            border: 1px solid #8b5cf6;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+            text-align: center;
+        }
+
+        .modal-box h3 {
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 19px;
+        }
+
+        .modal-box p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .modal-box input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #333850;
+            background: #0b0c10;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-confirm {
+            flex: 1;
+            padding: 11px;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            padding: 11px 16px;
+            background: #262b3d;
+            border: none;
+            border-radius: 8px;
+            color: #cbd5e1;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .err-text {
+            color: #ef4444;
+            font-size: 13px;
+            margin-bottom: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= HEADER ================= -->
+    <div class="top-navbar">
+        <div class="nav-left">
+            <button class="icon-btn" onclick="goHome()">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 10.5L12 3l9 7.5v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-10z"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="menu-container">
+            <button class="icon-btn" onclick="toggleMenu()">
+                <svg viewBox="0 0 24 24">
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                    <line x1="8" y1="3" x2="8" y2="9"/>
+                    <line x1="16" y1="15" x2="16" y2="21"/>
+                </svg>
+            </button>
+
+            <div class="dropdown-menu" id="dropdown-menu">
+                <a onclick="openMenuUpload()">UPLOAD FILE</a>
+                <a onclick="openMenuDownload()">DOWNLOAD</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tombol Dashboard (Cuma Satu) -->
+    <button class="dashboard-trigger" onclick="openLoginModal()">
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Dashboard
+    </button>
+
+    <!-- ================= HALAMAN MENU: EDIT BERKAS / KODE ================= -->
+    <div class="menu-upload-page" id="menu-upload-page">
+        <div class="section-title">
+            📝 Edit Berkas / Kode
+        </div>
+
+        <input type="file" id="code-input" style="display: none;">
+
+        <div class="upload-bar">
+            <button class="btn-green-upload" onclick="document.getElementById('code-input').click()">
+                + UNGGAH FILE
+            </button>
+            <span class="or-text">atau</span>
+            <button class="btn-paste" onclick="pasteCode()">
+                TEMPEL KODE
+            </button>
+        </div>
+
+        <!-- Kotak Kosong Dashed sesuai gambar -->
+        <div class="dropzone-code" id="dropzone-code">
+            Seret file ke sini untuk mengunggah
+        </div>
+
+        <!-- Editor baru muncul kalau sudah upload/tempel -->
+        <div class="editor-box" id="editor-box">
+            <div class="editor-header" id="file-name-header">
+                -
+            </div>
+            <textarea class="editor-textarea" id="code-editor" spellcheck="false"></textarea>
+        </div>
+
+        <div class="editor-actions" id="editor-actions">
+            <button class="btn-save" onclick="saveChanges()">
+                💾 Simpan Perubahan
+            </button>
+            <button class="btn-download-green" onclick="downloadFile()">
+                ↓ UNDUH
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= HALAMAN MENU: DOWNLOAD APK/OBB ================= -->
+    <div class="menu-download-page" id="menu-download-page">
+        <div class="section-title">
+            ⬇️ Download File (APK / OBB)
+        </div>
+
+        <div class="download-list" id="download-list">
+            <div class="empty-text">Belum ada file dari Dashboard.</div>
+        </div>
+    </div>
+
+    <!-- ================= HALAMAN DASHBOARD: UPLOAD APK/OBB ================= -->
+    <div class="dashboard-page" id="dashboard-page">
+        <div class="server-content">
+            <div class="section-title">
+                📦 Upload APK / OBB
+            </div>
+
+            <input type="file" id="apk-input" multiple accept=".apk,.obb" style="display: none;">
+            <button class="btn-upload-apk" onclick="document.getElementById('apk-input').click()">
+                + UNGGAH FILE
+            </button>
+
+            <div class="dropzone" id="dropzone">
+                Seret file ke sini untuk mengunggah
+            </div>
+
+            <div class="file-list" id="file-list">
+                <div class="empty-text">Belum ada file yang diunggah.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TOMBOL LOGOUT ================= -->
+    <button class="logout-btn" id="logout-btn" onclick="logout()">
+        <svg viewBox="0 0 24 24">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+    </button>
+
+    <!-- ================= MODAL LOGIN KEY ================= -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-box">
+            <h3>🔒 Akses Private</h3>
+            <p>Masukkan Key Admin untuk membuka Dashboard</p>
+            
+            <div class="err-text" id="err-text">Key salah! Coba lagi.</div>
+            
+            <input type="password" id="key-input" placeholder="Masukkan Key...">
+            
+            <div class="modal-btns">
+                <button class="btn-cancel" onclick="closeLoginModal()">Batal</button>
+                <button class="btn-confirm" onclick="verifyKey()">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SECRET_KEY = "admin11345";
+        const loginModal = document.getElementById("login-modal");
+        const dashboardPage = document.getElementById("dashboard-page");
+        const menuUploadPage = document.getElementById("menu-upload-page");
+        const menuDownloadPage = document.getElementById("menu-download-page");
+        const logoutBtn = document.getElementById("logout-btn");
+        const errText = document.getElementById("err-text");
+        const keyInput = document.getElementById("key-input");
+        const dropdownMenu = document.getElementById("dropdown-menu");
+
+        let uploadedFiles = [];
+
+        function toggleMenu() {
+            dropdownMenu.classList.toggle("active");
+        }
+
+        function hideAllPages() {
+            dashboardPage.style.display = "none";
+            menuUploadPage.style.display = "none";
+            menuDownloadPage.style.display = "none";
+        }
+
+        // Menu UPLOAD FILE -> Edit Berkas / Kode
+        function openMenuUpload() {
+            dropdownMenu.classList.remove("active");
+            hideAllPages();
+            menuUploadPage.style.display = "block";
+            logoutBtn.style.display = "block";
+
+            // Reset tampilan ke kondisi kosong/dropzone di awal
+            document.getElementById("dropzone-code").style.display = "block";
+            document.getElementById("editor-box").style.display = "none";
+            document.getElementById("editor-actions").style.display = "none";
+        }
+
+        // Menu DOWNLOAD -> Daftar APK/OBB
+        function openMenuDownload() {
+            dropdownMenu.classList.remove("active");
+            hideAllPages();
+            menuDownloadPage.style.display = "block";
+            logoutBtn.style.display = "block";
+            renderDownloadList();
+        }
+
+        function openLoginModal() {
+            errText.style.display = "none";
+            keyInput.value = "";
+            loginModal.style.display = "flex";
+            keyInput.focus();
+            dropdownMenu.classList.remove("active");
+        }
+
+        function closeLoginModal() {
+            loginModal.style.display = "none";
+        }
+
+        function verifyKey() {
+            if (keyInput.value === SECRET_KEY) {
+                loginModal.style.display = "none";
+                hideAllPages();
+                dashboardPage.style.display = "block";
+                logoutBtn.style.display = "block";
+            } else {
+                errText.style.display = "block";
+                keyInput.value = "";
+            }
+        }
+
+        keyInput.addEventListener("keypress", function(e) {
+            if (e.key === "Enter") verifyKey();
+        });
+
+        function logout() {
+            hideAllPages();
+            logoutBtn.style.display = "none";
+        }
+
+        function goHome() {
+            logout();
+            dropdownMenu.classList.remove("active");
+        }
+
+        // ================= LOGIKA UPLOAD APK / OBB (DASHBOARD) =================
+        const apkInput = document.getElementById('apk-input');
+        const dropzone = document.getElementById('dropzone');
+        const fileList = document.getElementById('file-list');
+        const downloadList = document.getElementById('download-list');
+
+        apkInput.addEventListener('change', (e) => handleApkFiles(e.target.files));
+        dropzone.addEventListener('click', () => apkInput.click());
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            handleApkFiles(e.dataTransfer.files);
+        });
+
+        function handleApkFiles(files) {
+            for (let file of files) {
+                const url = URL.createObjectURL(file);
+                uploadedFiles.push({
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    size: formatSize(file.size),
+                    url: url
+                });
+            }
+            renderApkFiles();
+            renderDownloadList();
+        }
+
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function renderApkFiles() {
+            fileList.innerHTML = '';
+            if (uploadedFiles.length === 0) {
+                fileList.innerHTML = '<div class="empty-text">Belum ada file yang diunggah.</div>';
+                return;
+            }
+
+            uploadedFiles.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'file-item';
+                div.innerHTML = `
+                    <div class="file-info">
+                        <span class="file-name">${item.name}</span>
+                        <span class="file-size">${item.size}</span>
+                    </div>
+                    <div class="file-actions">
+                        <a href="${item.url}" download="${item.name}" class="btn-dl">↓ Unduh</a>
+                        <button class="btn-del" onclick="deleteApkFile(${item.id})">✕</button>
+                    </div>
+                `;
+                fileList.appendChild(div);
+            });
+        }
+
+        function renderDownloadList() {
+            downloadList.innerHTML = '';
+            if (uploadedFiles.length === 0) {
+                downloadList.innerHTML = '<div class="empty-text">Belum ada file dari Dashboard.</div>';
+                return;
+            }
+
+            uploadedFiles.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'dl-item';
+                div.innerHTML = `
+                    <div class="dl-info">
+                        <span class="dl-name">${item.name}</span>
+                        <span class="dl-size">${item.size}</span>
+                    </div>
+                    <a href="${item.url}" download="${item.name}" class="btn-dl-green">↓ Unduh</a>
+                `;
+                downloadList.appendChild(div);
+            });
+        }
+
+        function deleteApkFile(id) {
+            uploadedFiles = uploadedFiles.filter(f => f.id !== id);
+            renderApkFiles();
+            renderDownloadList();
+        }
+
+        // ================= LOGIKA EDIT BERKAS / KODE (MENU UPLOAD FILE) =================
+        const codeInput = document.getElementById("code-input");
+        const dropzoneCode = document.getElementById("dropzone-code");
+        const editorBox = document.getElementById("editor-box");
+        const editorActions = document.getElementById("editor-actions");
+        const fileNameHeader = document.getElementById("file-name-header");
+        const codeEditor = document.getElementById("code-editor");
+
+        dropzoneCode.addEventListener("click", () => codeInput.click());
+
+        dropzoneCode.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropzoneCode.classList.add("dragover");
+        });
+
+        dropzoneCode.addEventListener("dragleave", () => {
+            dropzoneCode.classList.remove("dragover");
+        });
+
+        dropzoneCode.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropzoneCode.classList.remove("dragover");
+            if (e.dataTransfer.files.length > 0) {
+                loadCodeFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        codeInput.addEventListener("change", function(e) {
+            if (e.target.files.length > 0) {
+                loadCodeFile(e.target.files[0]);
+            }
+        });
+
+        function loadCodeFile(file) {
+            fileNameHeader.textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                codeEditor.value = evt.target.result;
+                // Sembunyikan dropzone, tampilkan editor
+                dropzoneCode.style.display = "none";
+                editorBox.style.display = "block";
+                editorActions.style.display = "flex";
+            };
+            reader.readAsText(file);
+            codeInput.value = "";
+        }
+
+        function pasteCode() {
+            navigator.clipboard.readText().then(text => {
+                if (text) {
+                    fileNameHeader.textContent = "tempel-kode.conf";
+                    codeEditor.value = text;
+                    dropzoneCode.style.display = "none";
+                    editorBox.style.display = "block";
+                    editorActions.style.display = "flex";
+                }
+            }).catch(() => {
+                alert("Izinkan akses clipboard atau tempel manual.");
+            });
+        }
+
+        function saveChanges() {
+            alert("Perubahan berhasil disimpan di editor!");
+        }
+
+        function downloadFile() {
+            const content = codeEditor.value;
+            const fileName = fileNameHeader.textContent.trim() || "config.conf";
+            const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
